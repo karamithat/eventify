@@ -1,7 +1,7 @@
 // app/api/upload/image/route.ts
 import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/app/lib/auth";
 import { v2 as cloudinary } from "cloudinary";
 // ✅ Cloudinary response tiplerini içe aktarın
 import type { UploadApiResponse, UploadApiErrorResponse } from "cloudinary";

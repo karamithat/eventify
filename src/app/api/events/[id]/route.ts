@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/app/lib/auth";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -10,8 +10,9 @@ const prisma = new PrismaClient();
 // GET - Event detayı
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   try {
     const { id } = params;
 
@@ -57,8 +58,9 @@ export async function GET(
 // PUT - Event güncelleme (tüm data ile)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   console.log("PUT method called for event:", params.id);
 
   try {
@@ -172,8 +174,9 @@ export async function PUT(
 // PATCH - Event kısmi güncelleme (publish, unpublish vs.)
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   console.log("PATCH method called for event:", params.id);
 
   try {
@@ -258,8 +261,9 @@ export async function PATCH(
 // DELETE - Event silme
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   try {
     const session = await getServerSession(authOptions);
 
