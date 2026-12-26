@@ -1,7 +1,7 @@
 // app/api/tickets/[id]/download/route.ts
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../auth/[...nextauth]/route";
+import { authOptions } from "@/app/lib/auth";
 import { PrismaClient, Prisma } from "@prisma/client";
 
 type TicketTextData = {
@@ -87,8 +87,9 @@ const prisma = new PrismaClient();
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {

@@ -1,7 +1,7 @@
 // app/api/user/update-profile/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]/route";
+import { authOptions } from "@/app/lib/auth";
 import prisma from "../../../lib/prisma";
 import { Prisma } from "@prisma/client";
 

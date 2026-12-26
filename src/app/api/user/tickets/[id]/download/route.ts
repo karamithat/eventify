@@ -1,7 +1,7 @@
 // app/api/tickets/[id]/download/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../auth/[...nextauth]/route";
+import { authOptions } from "@/app/lib/auth";
 import { PrismaClient, Prisma } from "@prisma/client";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
@@ -19,8 +19,9 @@ type TicketWithEvent = Prisma.TicketGetPayload<{
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params: pendingParams }: { params: Promise<{ id: string }> }
 ) {
+  const params = await pendingParams;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
