@@ -11,12 +11,12 @@ import VenueMap from "./VenueMap";
 const currency = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const dateLabel = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "short", timeZone: "UTC" });
 
-function EventCard({ event }: { event: Listing }) {
+function EventCard({ event, preview }: { event: Listing; preview: boolean }) {
   const [broken, setBroken] = useState(false);
   const cover = event.imageUrl;
   const valid = /^(\/[^/]|https:\/\/res\.cloudinary\.com\/)/.test(cover || "");
-  return (
-    <Link href={`/events/${event.id}`} className="group block overflow-hidden rounded-3xl border border-black/10 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+  const className ="group block overflow-hidden rounded-3xl border border-black/10 bg-white transition hover:-translate-y-1 hover:shadow-lg";
+  const content = <>
       <div className="relative aspect-[16/9] overflow-hidden bg-primary">
         <Image src={cover && valid && !broken ? cover : "/images/events/hero.png"} alt="" fill
           sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 380px"
@@ -36,16 +36,17 @@ function EventCard({ event }: { event: Listing }) {
         </p>
         <div className="mt-5 flex items-center justify-between border-t border-black/10 pt-4 text-sm">
           <strong>{event.eventType === "free" ? "Ücretsiz" : event.ticketPrice == null ? "Biletli" : currency.format(event.ticketPrice)}</strong>
-          {event.registrations > 0 ? <span className="flex items-center gap-2"><Users size={16} />{event.registrations} kayıt</span> : <ArrowRight size={18} />}
+          {event.registrations > 0 ? <span className="flex items-center gap-2"><Users size={16} />{event.registrations} kayıt</span> : preview ? "Örnek" : <ArrowRight size={18} />}
         </div>
       </div>
-    </Link>
-  );
+  </>;
+  return preview ? <article className={className}>{content}</article>
+    : <Link href={`/events/${event.id}`} className={className}>{content}</Link>;
 }
 
-type Props = { events: Listing[]; today: string; home: boolean };
+type Props = { events: Listing[]; today: string; home: boolean; preview: boolean };
 
-export default function Browser({ events, today, home }: Props) {
+export default function Browser({ events, today, home, preview }: Props) {
   const search = useSearchParams();
   const params = new URLSearchParams(home ? "" : search.toString());
   const cities = new Map([["izmir", "İzmir"]]);
@@ -74,6 +75,7 @@ export default function Browser({ events, today, home }: Props) {
   const active = "bg-primary text-white";
   const idle = "bg-white ring-1 ring-black/10 hover:bg-secondary/30";
   return <div className="bg-[#faf9f6] text-primary">
+    {preview && <p className="bg-secondary px-4 py-2 text-center text-sm">Önizleme · Etkinlikler örnektir. Veritabanı bağlı olmadığı için kayıt ve bilet işlemleri kapalıdır.</p>}
     <header className="relative isolate overflow-hidden bg-primary text-white">
       {home && <>
         <Image src="/images/events/hero.png" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
@@ -140,7 +142,7 @@ export default function Browser({ events, today, home }: Props) {
       </div> : <>
         {map && <VenueMap events={results.slice(0, limit)} />}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {results.slice(0, limit).map(event => <EventCard key={event.id} event={event} />)}
+          {results.slice(0, limit).map(event => <EventCard preview={preview} key={event.id} event={event} />)}
         </div>
         {!home && results.length > limit && <div className="mt-8 text-center"><Link scroll={false} href={change("page", String(limit / 12 + 1))} className={pill + active}>Daha fazla göster</Link></div>}
       </>}
